@@ -1,0 +1,90 @@
+﻿@model FakeBook.Application.ViewModels.Post.EditPostViewModel
+
+@{
+    ViewData["Title"] = "Editar Publicación";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="bi bi-pencil"></i> Editar Publicación</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.HasError)
+                    {
+                        <div class="alert alert-danger">@Model.Error</div>
+                    }
+
+                    <form asp-action="EditPost" method="post" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CurrentImageUrl" />
+
+                        <div class="mb-3">
+                            <label asp-for="Content" class="form-label"></label>
+                            <textarea asp-for="Content" class="form-control" rows="5"></textarea>
+                            <span asp-validation-for="Content" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MediaType" class="form-label"></label>
+                            <select asp-for="MediaType" class="form-select" id="mediaTypeSelect">
+                                <option value="@PostMediaType.Image">Imagen</option>
+                                <option value="@PostMediaType.Video">Video de YouTube</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3" id="imageInput">
+                            @if (!string.IsNullOrEmpty(Model.CurrentImageUrl))
+                            {
+                                <div class="mb-2">
+                                    <p class="text-muted">Imagen actual:</p>
+                                    <img src="@Model.CurrentImageUrl" class="img-thumbnail" style="max-height: 200px;" alt=""/>
+                                </div>
+                            }
+                            <label asp-for="ImageFile" class="form-label">Cambiar Imagen (opcional)</label>
+                            <input asp-for="ImageFile" class="form-control" accept="image/*" />
+                            <small class="form-text text-muted">Deja en blanco para mantener la imagen actual</small>
+                        </div>
+
+                        <div class="mb-3 d-none" id="videoInput">
+                            <label asp-for="VideoUrl" class="form-label"></label>
+                            <input asp-for="VideoUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+                            <span asp-validation-for="VideoUrl" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning flex-fill">
+                                <i class="bi bi-save"></i> Guardar Cambios
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('mediaTypeSelect').addEventListener('change', function() {
+            const imageInput = document.getElementById('imageInput');
+            const videoInput = document.getElementById('videoInput');
+
+            if (this.value === '@((int)PostMediaType.Image)') {
+                imageInput.classList.remove('d-none');
+                videoInput.classList.add('d-none');
+            } else {
+                imageInput.classList.add('d-none');
+                videoInput.classList.remove('d-none');
+            }
+        });
+
+        // Trigger on load
+        document.getElementById('mediaTypeSelect').dispatchEvent(new Event('change'));
+    </script>
+}

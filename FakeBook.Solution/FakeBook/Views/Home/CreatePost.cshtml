@@ -1,0 +1,81 @@
+﻿@model FakeBook.Application.ViewModels.Post.CreatePostViewModel
+
+@{
+    ViewData["Title"] = "Crear Publicación";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Crear Publicación</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.HasError)
+                    {
+                        <div class="alert alert-danger">@Model.Error</div>
+                    }
+
+                    <form asp-action="CreatePost" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label asp-for="Content" class="form-label"></label>
+                            <textarea asp-for="Content" class="form-control" rows="5"
+                                      placeholder="¿Qué estás pensando?"></textarea>
+                            <span asp-validation-for="Content" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MediaType" class="form-label"></label>
+                            <select asp-for="MediaType" class="form-select" id="mediaTypeSelect">
+                                <option value="@PostMediaType.Image">Imagen</option>
+                                <option value="@PostMediaType.Video">Video de YouTube</option>
+                            </select>
+                            <span asp-validation-for="MediaType" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3" id="imageInput">
+                            <label asp-for="ImageFile" class="form-label"></label>
+                            <input asp-for="ImageFile" class="form-control" accept="image/*" />
+                            <span asp-validation-for="ImageFile" class="text-danger"></span>
+                            <small class="form-text text-muted">Tamaño máximo: 5MB</small>
+                        </div>
+
+                        <div class="mb-3 d-none" id="videoInput">
+                            <label asp-for="VideoUrl" class="form-label"></label>
+                            <input asp-for="VideoUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+                            <span asp-validation-for="VideoUrl" class="text-danger"></span>
+                            <small class="form-text text-muted">Ejemplo: https://www.youtube.com/watch?v=dQw4w9WgXcQ</small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-fill">
+                                <i class="bi bi-send"></i> Publicar
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('mediaTypeSelect').addEventListener('change', function() {
+            const imageInput = document.getElementById('imageInput');
+            const videoInput = document.getElementById('videoInput');
+
+            if (this.value === '@((int) PostMediaType.Image)') {
+                imageInput.classList.remove('d-none');
+                videoInput.classList.add('d-none');
+            } else {
+                imageInput.classList.add('d-none');
+                videoInput.classList.remove('d-none');
+            }
+        });
+    </script>
+}

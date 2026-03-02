@@ -1,0 +1,119 @@
+﻿@model FakeBook.Application.ViewModels.BattleShip.AttackBoardViewModel
+
+@{
+    ViewData["Title"] = "Tablero del Oponente";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="bi bi-eye"></i> Tablero de Ataque del Oponente (@Model.OpponentUsername)
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        Este tablero muestra los ataques que realizó tu oponente contra ti.
+                    </div>
+
+                    <!-- Tablero del Oponente -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center battleship-board">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    @for (int col = 0; col < 12; col++)
+                                    {
+                                        <th>@col</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int row = 0; row < 12; row++)
+                                {
+                                    <tr>
+                                        <th>@row</th>
+                                        @for (int col = 0; col < 12; col++)
+                                        {
+                                            var cell = Model.Board[row][col];
+                                            
+                                            if (cell.State == CellState.Hit)
+                                            {
+                                                <td class="cell-hit">
+                                                    <i class="bi bi-x-lg"></i>
+                                                </td>
+                                            }
+                                            else if (cell.State == CellState.Miss)
+                                            {
+                                                <td class="cell-miss">
+                                                    <i class="bi bi-circle"></i>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td class="cell-empty"></td>
+                                            }
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Leyenda -->
+                    <div class="mt-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="cell-hit" style="width: 30px; height: 30px; display: inline-block; margin-right: 10px;">
+                                        <i class="bi bi-x-lg"></i>
+                                    </div>
+                                    <span>Impacto - El oponente acertó</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="cell-miss" style="width: 30px; height: 30px; display: inline-block; margin-right: 10px;">
+                                        <i class="bi bi-circle"></i>
+                                    </div>
+                                    <span>Fallo - El oponente falló</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a asp-action="GameResult" asp-route-gameId="@Model.GameId" class="btn btn-primary">
+                            <i class="bi bi-arrow-left"></i> Volver a Resultados
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .battleship-board th,
+    .battleship-board td {
+        width: 40px;
+        height: 40px;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+    .cell-empty {
+        background-color: #F5F5F5;
+    }
+    .cell-hit {
+        background-color: #F44336;
+        color: white;
+        font-weight: bold;
+    }
+    .cell-miss {
+        background-color: #4CAF50;
+        color: white;
+    }
+</style>

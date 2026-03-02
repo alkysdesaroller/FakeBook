@@ -1,0 +1,103 @@
+﻿@model SelectDirectionViewModel
+@{
+    ViewData["Title"] = "Seleccionar Dirección";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-arrows-move"></i> Seleccionar Dirección
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            @Model.ErrorMessage
+                        </div>
+                    }
+
+                    <div class="alert alert-info">
+                        <strong>Barco:</strong> @Model.ShipTypeText (@Model.ShipSize posiciones)
+                        <br>
+                        <strong>Posición inicial:</strong> Fila @Model.StartRow, Columna @Model.StartColumn
+                    </div>
+
+                    <div class="mb-4 text-center">
+                        <p class="text-muted">Selecciona la dirección en la que deseas colocar tu barco:</p>
+                        <div style="position: relative; width: 200px; height: 200px; margin: 0 auto;">
+                            <!-- Centro -->
+                            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="bi bi-crosshair" style="font-size: 24px;"></i>
+                                </div>
+                            </div>
+                            <!-- Flechas direccionales (solo visuales) -->
+                            <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%);">
+                                <i class="bi bi-arrow-up text-primary" style="font-size: 48px;"></i>
+                            </div>
+                            <div style="position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);">
+                                <i class="bi bi-arrow-down text-primary" style="font-size: 48px;"></i>
+                            </div>
+                            <div style="position: absolute; left: 0; top: 50%; transform: translateY(-50%);">
+                                <i class="bi bi-arrow-left text-primary" style="font-size: 48px;"></i>
+                            </div>
+                            <div style="position: absolute; right: 0; top: 50%; transform: translateY(-50%);">
+                                <i class="bi bi-arrow-right text-primary" style="font-size: 48px;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="ConfirmPosition" method="post">
+                        <input type="hidden" asp-for="GameId" />
+                        <input type="hidden" asp-for="ShipId" />
+                        <input type="hidden" asp-for="ShipType" />
+                        <input type="hidden" asp-for="ShipTypeText" />
+                        <input type="hidden" asp-for="ShipSize" />
+                        <input type="hidden" asp-for="StartRow" />
+                        <input type="hidden" asp-for="StartColumn" />
+
+                        <div class="mb-3">
+                            <label asp-for="Direction" class="form-label">
+                                <strong>Dirección:</strong>
+                            </label>
+                            <select asp-for="Direction" class="form-select form-select-lg">
+                                <option value="">-- Seleccione una dirección --</option>
+                                <option value="@Direction.Up">
+                                    ⬆️ Hacia Arriba
+                                </option>
+                                <option value="@Direction.Down">
+                                    ⬇️ Hacia Abajo
+                                </option>
+                                <option value="@Direction.Left">
+                                    ⬅️ Hacia la Izquierda
+                                </option>
+                                <option value="@Direction.Right">
+                                    ➡️ Hacia la Derecha
+                                </option>
+                            </select>
+                            <span asp-validation-for="Direction" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success flex-fill">
+                                <i class="bi bi-check-circle"></i> Posicionar
+                            </button>
+                            <a asp-action="PlaceShip" 
+                               asp-route-gameId="@Model.GameId" 
+                               asp-route-shipId="@Model.ShipId" 
+                               class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Volver Atrás
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

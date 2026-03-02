@@ -1,0 +1,237 @@
+﻿@model FakeBook.Application.ViewModels.BattleShip.GamePageViewModel
+
+@{
+    ViewData["Title"] = "Battleship";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="bi bi-controller"></i> Battleship - Batalla Naval</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            @TempData["Info"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- PARTIDAS ACTIVAS -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-play-circle"></i> Partidas Activas (@Model.ActiveGames!.Count)</h5>
+                <a asp-action="SelectOpponent" class="btn btn-light btn-sm">
+                    <i class="bi bi-plus-circle"></i> Nueva Partida
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (!Model.ActiveGames.Any())
+            {
+                <div class="text-center p-4">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <p class="text-muted mt-3">No tienes partidas activas</p>
+                    <a asp-action="SelectOpponent" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Crear Nueva Partida
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Oponente</th>
+                            <th>Fecha Inicio</th>
+                            <th>Duración</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var game in Model.ActiveGames)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@game.OpponentFullName</strong>
+                                    <br>
+                                    <small class="text-muted">@("@" + game.OpponentUsername)</small>
+                                </td>
+                                <td>@game.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@game.GameDuration.Hours h @game.GameDuration.Minutes m</td>
+                                <td>
+                                    @if (game.Status == GameStatus.Setup)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-hourglass-split"></i> Configurando
+                                            </span>
+                                    }
+                                    else if (game.IsMyTurn)
+                                    {
+                                        <span class="badge bg-success">
+                                                <i class="bi bi-crosshair"></i> Tu turno
+                                            </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                                <i class="bi bi-hourglass"></i> Turno del oponente
+                                            </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (game.Status == GameStatus.Setup)
+                                    {
+                                        <a asp-action="ShipSelection" asp-route-gameId="@game.Id"
+                                           class="btn btn-primary btn-sm">
+                                            <i class="bi bi-ship"></i> Posicionar Barcos
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="AttackBoard" asp-route-gameId="@game.Id"
+                                           class="btn btn-success btn-sm">
+                                            <i class="bi bi-bullseye"></i> Entrar
+                                        </a>
+                                    }
+                                    <a asp-action="Surrender" asp-route-gameId="@game.Id"
+                                       class="btn btn-danger btn-sm">
+                                        <i class="bi bi-flag"></i> Rendirse
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Estadísticas</h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="p-3">
+                        <i class="bi bi-trophy display-4 text-warning"></i>
+                        <h3 class="mt-2">@Model.Stats.TotalGames</h3>
+                        <p class="text-muted">Partidas Jugadas</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3">
+                        <i class="bi bi-check-circle display-4 text-success"></i>
+                        <h3 class="mt-2">@Model.Stats.GamesWon</h3>
+                        <p class="text-muted">Ganadas</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3">
+                        <i class="bi bi-x-circle display-4 text-danger"></i>
+                        <h3 class="mt-2">@Model.Stats.GamesLost</h3>
+                        <p class="text-muted">Perdidas</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3">
+                        <i class="bi bi-percent display-4 text-primary"></i>
+                        <h3 class="mt-2">@Model.Stats.WinRate.ToString("F1")%</h3>
+                        <p class="text-muted">Tasa de Victoria</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Historial de Partidas (@Model.FinishedGames!.Count)</h5>
+        </div>
+        <div class="card-body">
+            @if (!Model.FinishedGames.Any())
+            {
+                <div class="text-center p-4">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <p class="text-muted mt-3">No tienes partidas finalizadas</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Oponente</th>
+                            <th>Fecha Inicio</th>
+                            <th>Fecha Fin</th>
+                            <th>Duración</th>
+                            <th>Resultado</th>
+                            <th>Ganador</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var game in Model.FinishedGames)
+                        {
+                            <tr class="@(game.IsWinner ? "table-success" : "table-danger")">
+                                <td>
+                                    <strong>@game.OpponentFullName</strong>
+                                    <br>
+                                    <small class="text-muted">@("@" + game.OpponentUsername)</small>
+                                </td>
+                                <td>@game.CreatedDate.ToString("dd/MM/yyyy")</td>
+                                <td>@game.CreatedDate.AddHours(game.GameDuration.TotalHours).ToString("dd/MM/yyyy")</td>
+                                <td>@game.GameDuration.Hours h @game.GameDuration.Minutes m</td>
+                                <td>
+                                    @if (game.IsWinner)
+                                    {
+                                        <span class="badge bg-success">
+                                                <i class="bi bi-trophy"></i> Victoria
+                                            </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle"></i> Derrota
+                                            </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (game.IsWinner)
+                                    {
+                                        <strong class="text-success">Yo</strong>
+                                    }
+                                    else
+                                    {
+                                        <strong>@game.OpponentUsername</strong>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="GameResult" asp-route-gameId="@game.Id"
+                                       class="btn btn-info btn-sm">
+                                        <i class="bi bi-eye"></i> Ver Resultado
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

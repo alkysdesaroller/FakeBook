@@ -1,0 +1,135 @@
+﻿@model FakeBook.Application.ViewModels.BattleShip.PlaceShipViewModel
+
+@{
+    ViewData["Title"] = "Posicionar Barco";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-geo-alt"></i> Posicionar: @Model.ShipTypeText
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Instrucciones:</strong> Haz clic en una celda del tablero para seleccionar la posición inicial de tu barco.
+                        Las celdas <span class="badge bg-secondary">grises</span> están ocupadas por otros barcos.
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Barco seleccionado:</strong> @Model.ShipTypeText (@Model.ShipSize posiciones)
+                        @for (int i = 0; i < Model.ShipSize; i++)
+                        {
+                            <i class="bi bi-square-fill text-primary"></i>
+                        }
+                    </div>
+
+                    <!-- Tablero 12x12 -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center battleship-board">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    @for (int col = 0; col < 12; col++)
+                                    {
+                                        <th>@col</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int row = 0; row < 12; row++)
+                                {
+                                    <tr>
+                                        <th>@row</th>
+                                        @for (int col = 0; col < 12; col++)
+                                        {
+                                            var cell = Model.Board[row][col];
+                                            if (cell.IsOccupied)
+                                            {
+                                                <td class="cell-occupied">
+                                                    <i class="bi bi-x"></i>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td class="cell-empty cell-clickable">
+
+                                                    @{
+                                                        var row1 = row;
+                                                    }
+
+                                                    @{
+                                                        var col1 = col;
+                                                    }
+                                                    <form asp-action="SelectCell" method="post" style="display: inline;">
+                                                        <input type="hidden" name="gameId" value="@Model.GameId" />
+                                                        <input type="hidden" name="shipId" value="@Model.ShipId" />
+                                                        <input type="hidden" name="row" value="@row1" />
+                                                        <input type="hidden" name="column" value="@col1" />
+                                                        <button type="submit" class="btn btn-link p-0 cell-button">
+                                                            <i class="bi bi-circle"></i>
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            }
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <a asp-action="ShipSelection" asp-route-gameId="@Model.GameId" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver a Selección de Barcos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .battleship-board {
+        background: white;
+    }
+    .battleship-board th,
+    .battleship-board td {
+        width: 50px;
+        height: 50px;
+        vertical-align: middle;
+        font-weight: bold;
+    }
+    .cell-empty {
+        background-color: #E3F2FD;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .cell-empty:hover {
+        background-color: #BBDEFB;
+    }
+    .cell-occupied {
+        background-color: #9E9E9E;
+        color: white;
+    }
+    .cell-button {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: none;
+        cursor: pointer;
+        text-decoration: none;
+        color: #2196F3;
+    }
+    .cell-button:hover {
+        color: #1976D2;
+    }
+    .cell-clickable {
+        padding: 0 !important;
+    }
+</style>

@@ -1,0 +1,210 @@
+﻿@model FakeBook.Application.ViewModels.BattleShip.GameResultViewModel
+
+@{
+    ViewData["Title"] = "Resultado de Partida";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Resultado -->
+            <div class="card shadow mb-4">
+                <div class="card-header @(Model.DidIWin ? "bg-success" : "bg-danger") text-white">
+                    <h3 class="mb-0 text-center">
+                        @if (Model.DidIWin)
+                        {
+                            <i class="bi bi-trophy-fill"></i>
+                            <text>¡VICTORIA!</text>
+                        }
+                        else
+                        {
+                            <i class="bi bi-x-circle-fill"></i>
+                            <text>DERROTA</text>
+                        }
+                    </h3>
+                </div>
+                <div class="card-body text-center">
+                    <h5>Partida entre @Model.Player1Username vs @Model.Player2Username</h5>
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <p class="text-muted mb-1">Inicio</p>
+                            <strong>@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="text-muted mb-1">Fin</p>
+                            <strong>@Model.FinishedDate.ToString("dd/MM/yyyy HH:mm")</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="text-muted mb-1">Duración</p>
+                            <strong>@Model.GameDuration.Hours h @Model.GameDuration.Minutes m</strong>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h4>
+                            <i class="bi bi-trophy"></i> Ganador:
+                            <span class="@(Model.DidIWin ? "text-success" : "text-danger")">
+                                @Model.WinnerUsername
+                            </span>
+                        </h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mi Tablero de Ataque -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bullseye"></i> Mi Tablero de Ataque
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Estos fueron tus ataques al oponente:</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center battleship-board">
+                            <thead>
+                            <tr>
+                                <th></th>
+                                @for (int col = 0; col < 12; col++)
+                                {
+                                    <th>@col</th>
+                                }
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @for (int row = 0; row < 12; row++)
+                            {
+                                <tr>
+                                    <th>@row</th>
+                                    @for (int col = 0; col < 12; col++)
+                                    {
+                                        var cell = Model.MyAttackBoard!.Board[row][col];
+
+                                        if (cell.State == CellState.Hit)
+                                        {
+                                            <td class="cell-hit">
+                                                <i class="bi bi-x-lg"></i>
+                                            </td>
+                                        }
+                                        else if (cell.State == CellState.Miss)
+                                        {
+                                            <td class="cell-miss">
+                                                <i class="bi bi-circle"></i>
+                                            </td>
+                                        }
+                                        else
+                                        {
+                                            <td class="cell-empty"></td>
+                                        }
+                                    }
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <a asp-action="OpponentAttackBoard" asp-route-gameId="@Model.GameId" class="btn btn-warning">
+                            <i class="bi bi-eye"></i> Ver Tablero del Oponente
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mi Tablero de Barcos -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-grid-3x3"></i> Mi Tablero de Barcos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Así quedó tu tablero después de los ataques del oponente:</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center battleship-board">
+                            <thead>
+                            <tr>
+                                <th></th>
+                                @for (int col = 0; col < 12; col++)
+                                {
+                                    <th>@col</th>
+                                }
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @for (int row = 0; row < 12; row++)
+                            {
+                                <tr>
+                                    <th>@row</th>
+                                    @for (int col = 0; col < 12; col++)
+                                    {
+                                        var cell = Model.MyShipBoard!.Board[row][col];
+
+                                        if (cell.HasShip && cell.IsHit)
+                                        {
+                                            <td class="cell-hit">
+                                                <i class="bi bi-x-lg"></i>
+                                            </td>
+                                        }
+                                        else if (cell.HasShip)
+                                        {
+                                            <td class="cell-ship">
+                                                <i class="bi bi-square-fill"></i>
+                                            </td>
+                                        }
+                                        else if (cell.IsHit)
+                                        {
+                                            <td class="cell-miss">
+                                                <i class="bi bi-circle"></i>
+                                            </td>
+                                        }
+                                        else
+                                        {
+                                            <td class="cell-water"></td>
+                                        }
+                                    }
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Volver -->
+            <div class="text-center mb-4">
+                <a asp-action="Index" class="btn btn-primary btn-lg">
+                    <i class="bi bi-arrow-left"></i> Volver al Menú Principal
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .battleship-board th,
+    .battleship-board td {
+        width: 40px;
+        height: 40px;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+    .cell-empty {
+        background-color: #F5F5F5;
+    }
+    .cell-water {
+        background-color: #E3F2FD;
+    }
+    .cell-ship {
+        background-color: #2196F3;
+        color: white;
+    }
+    .cell-hit {
+        background-color: #F44336;
+        color: white;
+        font-weight: bold;
+    }
+    .cell-miss {
+        background-color: #4CAF50;
+        color: white;
+    }
+</style>

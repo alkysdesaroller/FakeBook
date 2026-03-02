@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Rechazar Solicitud";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body text-center p-5">
+                    <i class="bi bi-question-circle display-1 text-danger"></i>
+                    <h3 class="mt-4 mb-3">Confirmar Acción</h3>
+                    <p class="lead">
+                        ¿Está seguro que desea rechazar la solicitud de amistad del usuario
+                        <strong>@ViewBag.SenderUsername</strong>?
+                    </p>
+                    <hr>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <form asp-action="ConfirmRejectRequest" asp-route-id="@ViewBag.RequestId" method="post">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="bi bi-x-circle"></i> Rechazar
+                            </button>
+                        </form>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

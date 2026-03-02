@@ -1,0 +1,253 @@
+﻿@model FakeBook.Application.ViewModels.Friend.FriendPageViewModel
+
+@{
+    ViewData["Title"] = "Amigos";
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sidebar de Amigos -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-people-fill"></i> Mis Amigos (@Model.Friends!.Count)</h5>
+                </div>
+                <div class="card-body p-2" style="max-height: 600px; overflow-y: auto;">
+                    @if (!Model.Friends.Any())
+                    {
+                        <div class="text-center p-4">
+                            <i class="bi bi-person-x display-4 text-muted"></i>
+                            <p class="text-muted mt-3">Aún no tienes amigos</p>
+                            <a asp-controller="FriendRequest" asp-action="Index" class="btn btn-primary btn-sm">
+                                Buscar Amigos
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var friend in Model.Friends)
+                        {
+                            <div class="friend-card">
+                                <img src="@friend.ProfilePicture"
+                                     class="friend-avatar" alt="@friend.Username">
+                                <div class="friend-info">
+                                    <a asp-action="FriendPosts" asp-route-friendId="@friend.Id"
+                                       class="text-decoration-none">
+                                        <p class="friend-name mb-0">@friend.FullName</p>
+                                        <small class="friend-username">@("@" + friend.Username)</small>
+                                    </a>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-muted" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" asp-action="FriendPosts" asp-route-friendId="@friend.Id">
+                                                <i class="bi bi-card-text"></i> Ver Publicaciones
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form asp-action="RemoveFriend" asp-route-friendId="@friend.Id" method="post"
+                                                  onsubmit="return confirm('¿Estás seguro de eliminar a @friend.FullName de tus amigos?')">
+                                                <button type="submit" class="dropdown-item text-danger">
+                                                    <i class="bi bi-person-dash"></i> Eliminar Amigo
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Publicaciones de Amigos -->
+        <div class="col-lg-8">
+            <h4 class="mb-4"><i class="bi bi-newspaper"></i> Publicaciones de Amigos</h4>
+
+            @if (!Model.FriendsPosts!.Any())
+            {
+                <div class="card text-center p-5">
+                    <div class="card-body">
+                        <i class="bi bi-inbox display-1 text-muted"></i>
+                        <h4 class="mt-3">No hay publicaciones</h4>
+                        <p class="text-muted">Tus amigos aún no han publicado nada</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @foreach (var post in Model.FriendsPosts!)
+                {
+                    <div class="post-card">
+                        <!-- Post Header -->
+                        <div class="post-header">
+                            <img src="@post.UserProfilePicture"
+                                 class="post-avatar" alt="@post.Username">
+                            <div class="post-user-info flex-grow-1">
+                                <a asp-action="FriendPosts" asp-route-friendId="@post.UserId"
+                                   class="text-decoration-none text-dark">
+                                    <h6 class="mb-0">@post.UserFullName</h6>
+                                </a>
+                                <small class="text-muted">
+                                    @("@" + post.Username) • @post.CreatedDate.ToString("dd MMM yyyy")
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Post Content -->
+                        <div class="post-content">
+                            @post.Content
+                        </div>
+
+                        <!-- Post Media -->
+                        @if (post.MediaType == PostMediaType.Image && !string.IsNullOrEmpty(post.MediaUrl))
+                        {
+                            <img src="@post.MediaUrl" class="post-image" alt="Imagen">
+                        }
+                        else if (post.MediaType == PostMediaType.Video && !string.IsNullOrEmpty(post.MediaUrl))
+                        {
+                            <iframe src="@post.MediaUrl" class="post-video" frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen>
+                            </iframe>
+                        }
+
+                        <!-- Reaction Stats -->
+                        <div class="d-flex justify-content-between text-muted small mb-2">
+                            <span>
+                                @if (post.LikesCount > 0)
+                                {
+                                    <i class="bi bi-hand-thumbs-up-fill text-primary"></i>
+                                    <text>@post.LikesCount</text>
+                                }
+                            </span>
+                            <span>
+                                @if (post.DislikesCount > 0)
+                                {
+                                    <i class="bi bi-hand-thumbs-down-fill text-danger"></i>
+                                    <text>@post.DislikesCount</text>
+                                }
+                            </span>
+                        </div>
+
+                        <!-- Post Actions -->
+                        <div class="post-actions">
+                            <form asp-controller="Home" asp-action="ToggleReaction"
+                                  asp-route-postId="@post.Id"
+                                  asp-route-type="@ReactionType.Like"
+                                  method="post" class="flex-fill">
+                                <button type="submit" class="post-action-btn w-100 @(post.CurrentUserReaction ==ReactionType.Like ? "active-like" : "")">
+                                    <i class="bi bi-hand-thumbs-up"></i> Me gusta
+                                </button>
+                            </form>
+
+                            <form asp-controller="Home" asp-action="ToggleReaction"
+                                  asp-route-postId="@post.Id"
+                                  asp-route-type="@ReactionType.Dislike"
+                                  method="post" class="flex-fill">
+                                <button type="submit" class="post-action-btn w-100 @(post.CurrentUserReaction == ReactionType.Dislike ? "active-dislike" : "")">
+                                    <i class="bi bi-hand-thumbs-down"></i> No me gusta
+                                </button>
+                            </form>
+
+                            <button class="post-action-btn" data-bs-toggle="collapse" data-bs-target="#comments-@post.Id">
+                                <i class="bi bi-chat"></i> Comentar (@post.Comments.Count)
+                            </button>
+                        </div>
+
+                        <!-- Comments Section (igual que en Home) -->
+                        <div class="collapse show" id="comments-@post.Id">
+                            <div class="comment-section">
+                                <form asp-controller="Home" asp-action="AddComment" method="post" class="mb-3">
+                                    <input type="hidden" name="PostId" value="@post.Id" />
+                                    <div class="d-flex">
+                                        <img src="@(User.FindFirst("ProfilePicture")?.Value ?? "/images/default-profile.png")"
+                                             class="comment-avatar me-2" alt="Tu foto">
+                                        <input type="text" name="Content" class="form-control rounded-pill"
+                                               placeholder="Escribe un comentario..." required />
+                                        <button type="submit" class="btn btn-primary ms-2 rounded-circle">
+                                            <i class="bi bi-send"></i>
+                                        </button>
+                                    </div>
+                                </form>
+
+                                @foreach (var comment in post.Comments)
+                                {
+                                    <div class="comment">
+                                        <img src="@comment.UserProfilePicture"
+                                             class="comment-avatar" alt="@comment.Username">
+                                        <div class="comment-content-wrapper flex-grow-1">
+                                            <div class="comment-content">
+                                                <div class="comment-author">@comment.UserFullName</div>
+                                                <div class="comment-text">@comment.Content</div>
+                                            </div>
+                                            <div class="comment-actions">
+                                                <small class="text-muted">@comment.CreatedDate.ToString("dd MMM yyyy")</small>
+                                                <a href="#" class="comment-action" data-bs-toggle="collapse"
+                                                   data-bs-target="#reply-form-@comment.Id">Responder</a>
+                                                @if (comment.IsOwner)
+                                                {
+                                                    <form asp-controller="Home" asp-action="DeleteComment" asp-route-id="@comment.Id"
+                                                          method="post" class="d-inline"
+                                                          onsubmit="return confirm('¿Eliminar comentario?')">
+                                                        <button type="submit" class="btn btn-link btn-sm text-danger p-0">
+                                                            Eliminar
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </div>
+
+                                            <div class="collapse mt-2" id="reply-form-@comment.Id">
+                                                <form asp-controller="Home" asp-action="AddReply" method="post" class="d-flex">
+                                                    <input type="hidden" name="CommentId" value="@comment.Id" />
+                                                    <input type="text" name="Content" class="form-control form-control-sm rounded-pill"
+                                                           placeholder="Escribe una respuesta..." required />
+                                                    <button type="submit" class="btn btn-primary btn-sm ms-2 rounded-circle">
+                                                        <i class="bi bi-send"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+
+                                            @foreach (var reply in comment.Replies!)
+                                            {
+                                                <div class="reply">
+                                                    <img src="@reply.UserProfilePicture"
+                                                         class="comment-avatar" alt="@reply.Username">
+                                                    <div class="flex-grow-1">
+                                                        <div class="comment-content">
+                                                            <div class="comment-author">@reply.UserFullName</div>
+                                                            <div class="comment-text">@reply.Content</div>
+                                                        </div>
+                                                        <div class="comment-actions">
+                                                            <small class="text-muted">@reply.CreatedDate.ToString("dd MMM yyyy")</small>
+                                                            @if (reply.IsOwner)
+                                                            {
+                                                                <form asp-controller="Home" asp-action="DeleteReply" asp-route-id="@reply.Id"
+                                                                      method="post" class="d-inline"
+                                                                      onsubmit="return confirm('¿Eliminar respuesta?')">
+                                                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0">
+                                                                        Eliminar
+                                                                    </button>
+                                                                </form>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

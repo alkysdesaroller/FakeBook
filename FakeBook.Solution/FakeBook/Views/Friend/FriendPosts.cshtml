@@ -1,0 +1,106 @@
+﻿@model List<FakeBook.Application.ViewModels.Post.PostViewModel>
+
+@{
+    ViewData["Title"] = $"Publicaciones de {ViewBag.FriendName}";
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center mb-4">
+                <a asp-action="Index" class="btn btn-outline-primary me-3">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+                <div>
+                    <h4 class="mb-0">@ViewBag.FriendName</h4>
+                    <small class="text-muted">@("@" + ViewBag.FriendUsername)</small>
+                </div>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="card text-center p-5">
+                    <div class="card-body">
+                        <i class="bi bi-inbox display-1 text-muted"></i>
+                        <h4 class="mt-3">Sin publicaciones</h4>
+                        <p class="text-muted">Este usuario aún no ha publicado nada</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @foreach (var post in Model)
+                {
+                    <!-- Mismo código del post-card que en Index -->
+                    <div class="post-card">
+                        <div class="post-header">
+                            <img src="@post.UserProfilePicture"
+                                 class="post-avatar" alt="@post.Username">
+                            <div class="post-user-info flex-grow-1">
+                                <h6 class="mb-0">@post.UserFullName</h6>
+                                <small class="text-muted">
+                                    @("@" + post.Username) • @post.CreatedDate.ToString("dd MMM yyyy")
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="post-content">@post.Content</div>
+
+                        @if (post.MediaType == PostMediaType.Image && !string.IsNullOrEmpty(post.MediaUrl))
+                        {
+                            <img src="@post.MediaUrl" class="post-image" alt="Imagen">
+                        }
+                        else if (post.MediaType == PostMediaType.Video && !string.IsNullOrEmpty(post.MediaUrl))
+                        {
+                            <iframe src="@post.MediaUrl" class="post-video" frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen></iframe>
+                        }
+
+                        <div class="d-flex justify-content-between text-muted small mb-2">
+                            <span>
+                                @if (post.LikesCount > 0)
+                                {
+                                    <i class="bi bi-hand-thumbs-up-fill text-primary"></i>
+                                    <text>@post.LikesCount</text>
+                                }
+                            </span>
+                            <span>
+                                @if (post.DislikesCount > 0)
+                                {
+                                    <i class="bi bi-hand-thumbs-down-fill text-danger"></i>
+                                    <text>@post.DislikesCount</text>
+                                }
+                            </span>
+                        </div>
+
+                        <div class="post-actions">
+                            <form asp-controller="Home" asp-action="ToggleReaction" asp-route-postId="@post.Id"
+                                  asp-route-type="@ReactionType.Like"
+                                  method="post" class="flex-fill">
+                                <button type="submit" class="post-action-btn w-100 @(post.CurrentUserReaction == ReactionType.Like ? "active-like" : "")">
+                                    <i class="bi bi-hand-thumbs-up"></i> Me gusta
+                                </button>
+                            </form>
+
+                            <form asp-controller="Home" asp-action="ToggleReaction" asp-route-postId="@post.Id"
+                                  asp-route-type="@ReactionType.Dislike"
+                                  method="post" class="flex-fill">
+                                <button type="submit" class="post-action-btn w-100 @(post.CurrentUserReaction == ReactionType.Dislike ? "active-dislike" : "")">
+                                    <i class="bi bi-hand-thumbs-down"></i> No me gusta
+                                </button>
+                            </form>
+
+                            <button class="post-action-btn" data-bs-toggle="collapse" data-bs-target="#comments-@post.Id">
+                                <i class="bi bi-chat"></i> Comentar (@post.Comments.Count)
+                            </button>
+                        </div>
+
+                        <!-- Comments (igual que antes) -->
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

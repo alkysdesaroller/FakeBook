@@ -1,0 +1,119 @@
+﻿@model FakeBook.Application.ViewModels.Profile.EditProfileViewModel
+
+@{
+    ViewData["Title"] = "Editar Perfil";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-circle"></i> Editar Mi Perfil
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (Model.HasError)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <i class="bi bi-exclamation-triangle"></i> @Model.Error
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        <!-- Foto de Perfil Actual -->
+                        @if (!string.IsNullOrEmpty(Model.CurrentProfilePicture))
+                        {
+                            <div class="text-center mb-4">
+                                <img src="@Model.CurrentProfilePicture"
+                                     class="rounded-circle shadow"
+                                     style="width: 150px; height: 150px; object-fit: cover;"
+                                     alt="Foto de perfil actual">
+                                <p class="text-muted mt-2">Foto de perfil actual</p>
+                            </div>
+                        }
+
+                        <div class="row">
+                            <!-- Nombre -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FirstName" class="form-label"></label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Ingresa tu nombre" />
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+
+                            <!-- Apellido -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LastName" class="form-label"></label>
+                                <input asp-for="LastName" class="form-control" placeholder="Ingresa tu apellido" />
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Teléfono -->
+                        <div class="mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="809-000-0000" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            <small class="form-text text-muted">Formato: 809-000-0000</small>
+                        </div>
+
+                        <!-- Foto de Perfil -->
+                        <div class="mb-3">
+                            <label asp-for="ProfilePictureFile" class="form-label"></label>
+                            <input asp-for="ProfilePictureFile" class="form-control" accept="image/*" />
+                            <span asp-validation-for="ProfilePictureFile" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                Opcional. Tamaño máximo: 5MB. Si no seleccionas ninguna, se mantendrá la actual.
+                            </small>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">
+                            <i class="bi bi-key"></i> Cambiar Contraseña (Opcional)
+                        </h5>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Solo completa estos campos si deseas cambiar tu contraseña. Déjalos en blanco para mantener la actual.
+                        </div>
+
+                        <div class="row">
+                            <!-- Nueva Contraseña -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Password" class="form-label"></label>
+                                <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+
+                            <!-- Confirmar Contraseña -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label"></label>
+                                <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Botones -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-fill">
+                                <i class="bi bi-save"></i> Guardar Cambios
+                            </button>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

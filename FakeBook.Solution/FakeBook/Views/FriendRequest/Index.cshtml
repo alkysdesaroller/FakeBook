@@ -1,0 +1,169 @@
+﻿@model FakeBook.Application.ViewModels.FriendRequest.FriendRequestPageViewModel
+
+@{
+    ViewData["Title"] = "Solicitudes de Amistad";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="bi bi-person-plus-fill"></i> Solicitudes de Amistad</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- SOLICITUDES RECIBIDAS -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-inbox-fill"></i> Solicitudes Recibidas (@Model.PendingRequests!.Count)
+                    </h5>
+                </div>
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                    @if (!Model.PendingRequests.Any())
+                    {
+                        <div class="text-center p-4">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <p class="text-muted mt-3">No tienes solicitudes pendientes</p>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var request in Model.PendingRequests)
+                        {
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <img src="@request.SenderProfilePicture"
+                                             class="rounded-circle me-3"
+                                             style="width: 60px; height: 60px; object-fit: cover;"
+                                             alt="@request.SenderUsername">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">@request.SenderFullName</h6>
+                                            <small class="text-muted">@("@" + request.SenderUsername)</small>
+                                            <br>
+                                            <small class="text-muted">
+                                                <i class="bi bi-people"></i> @request.MutualFriendsCount amigos en común
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="text-muted small mb-3">
+                                        <i class="bi bi-clock"></i> @request.CreatedDate.ToString("dd MMM yyyy")
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="AcceptRequest"
+                                           asp-route-id="@request.Id"
+                                           asp-route-senderUsername="@request.SenderUsername"
+                                           class="btn btn-success btn-sm flex-fill">
+                                            <i class="bi bi-check-circle"></i> Aceptar
+                                        </a>
+                                        <a asp-action="RejectRequest"
+                                           asp-route-id="@request.Id"
+                                           asp-route-senderUsername="@request.SenderUsername"
+                                           class="btn btn-danger btn-sm flex-fill">
+                                            <i class="bi bi-x-circle"></i> Rechazar
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- SOLICITUDES ENVIADAS -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-send-fill"></i> Solicitudes Enviadas (@Model.SentRequests!.Count)
+                        </h5>
+                        <a asp-action="SelectUser" class="btn btn-light btn-sm">
+                            <i class="bi bi-plus-circle"></i> Nueva Solicitud
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                    @if (!Model.SentRequests.Any())
+                    {
+                        <div class="text-center p-4">
+                            <i class="bi bi-send display-4 text-muted"></i>
+                            <p class="text-muted mt-3">No has enviado solicitudes</p>
+                            <a asp-action="SelectUser" class="btn btn-primary btn-sm">
+                                <i class="bi bi-plus-circle"></i> Enviar Solicitud
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var request in Model.SentRequests)
+                        {
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <img src="@request.ReceiverProfilePicture"
+                                             class="rounded-circle me-3"
+                                             style="width: 60px; height: 60px; object-fit: cover;"
+                                             alt="@request.ReceiverUsername">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">@request.ReceiverFullName</h6>
+                                            <small class="text-muted">@("@" + request.ReceiverUsername)</small>
+                                            <br>
+                                            <small class="text-muted">
+                                                <i class="bi bi-people"></i> @request.MutualFriendsCount amigos en común
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="text-muted small mb-2">
+                                        <i class="bi bi-clock"></i> @request.CreatedDate.ToString("dd MMM yyyy")
+                                    </div>
+                                    <div class="mb-2">
+                                        @if (request.Status == FriendRequestStatus.Pending)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-hourglass-split"></i> @request.StatusText
+                                            </span>
+                                        }
+                                        else if (request.Status == FriendRequestStatus.Accepted)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle"></i> @request.StatusText
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle"></i> @request.StatusText
+                                            </span>
+                                        }
+                                    </div>
+                                    <a asp-action="DeleteRequest"
+                                       asp-route-id="@request.Id"
+                                       asp-route-receiverUsername="@request.ReceiverUsername"
+                                       class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i> Eliminar Solicitud
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
